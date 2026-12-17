@@ -1,5 +1,6 @@
 import type { Context } from "@opencode/plugin/tui/context"
 import { createContextMenu } from "./controller"
+import { pointerInSelection, type SelectionPoint } from "./hit"
 import { previewText } from "./menu"
 import type {
   Bounds,
@@ -13,7 +14,7 @@ import type {
 const HUB = Symbol.for("opencode.tui.context-menu.selection")
 let providerCounter = 0
 
-type Snapshot = { text: string; at: number; bounds?: Bounds }
+type Snapshot = { text: string; at: number; bounds?: Bounds; anchor?: SelectionPoint; focus?: SelectionPoint }
 type Entry = { ctx: Context; provider: SelectionProvider; key: string; label: string }
 type Pointer = { button: number; x: number; y: number; preventDefault(): void; stopPropagation(): void }
 type Root = {
@@ -50,11 +51,22 @@ function buildHub(owner: Context, ownerKey: string, entries: Map<string, Entry>)
 
   const remember = () => {
     const selection = renderer.getSelection() as
-      | { getSelectedText?: () => string; bounds?: Bounds }
+      | {
+          getSelectedText?: () => string
+          bounds?: Bounds
+          anchor?: SelectionPoint
+          focus?: SelectionPoint
+        }
       | null
     const text = selection?.getSelectedText?.()
     if (text && text.trim()) {
-      last = { text, at: Date.now(), bounds: selection?.bounds }
+      last = {
+        text,
+        at: Date.now(),
+        bounds: selection?.bounds,
+        anchor: selection?.anchor,
+        focus: selection?.focus,
+      }
     }
   }
 
@@ -131,9 +143,7 @@ function buildHub(owner: Context, ownerKey: string, entries: Map<string, Entry>)
       return
     }
     const bounds = snap.bounds
-    if (bounds && (x < bounds.x || x >= bounds.x + bounds.width || y < bounds.y || y >= bounds.y + bounds.height)) {
-      return
-    }
+    if (!pointerInSelection(snap, x, y)) return
     openMenuAt(x, y, snap.text, { text: snap.text, bounds, x, y })
   }
 
@@ -171,9 +181,22 @@ function buildHub(owner: Context, ownerKey: string, entries: Map<string, Entry>)
   root.onMouseUp = onUp
   root.onMouseDown = onDown
 
-  const onSelection = (selection: { getSelectedText?: () => string; bounds?: Bounds }) => {
+  const onSelection = (selection: {
+    getSelectedText?: () => string
+    bounds?: Bounds
+    anchor?: SelectionPoint
+    focus?: SelectionPoint
+  }) => {
     const text = selection?.getSelectedText?.()
-    if (text && text.trim()) last = { text, at: Date.now(), bounds: selection.bounds }
+    if (text && text.trim()) {
+      last = {
+        text,
+        at: Date.now(),
+        bounds: selection.bounds,
+        anchor: selection.anchor,
+        focus: selection.focus,
+      }
+    }
   }
   renderer.on("selection", onSelection)
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-17
+
+- Fix right-click hit testing for multi-line selections: use the selection's anchor/focus geometry per row (top row suffix, bottom row prefix, middle rows full) instead of only the bounding rectangle. Right-clicking selected text outside the old rectangle now opens the menu, and right-clicking unselected text inside the old rectangle no longer does.
+
 ## 0.1.0 — 2026-12-17
 
 - Initial release.
