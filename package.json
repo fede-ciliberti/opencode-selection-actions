@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "opencode-selection-actions",
+  "version": "0.1.0",
+  "description": "OpenCode TUI plugin: Explain and Quote actions for selected transcript text from a right-click menu",
+  "license": "MIT",
+  "author": "Fede Ciliberti",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "./tui": {
+      "import": "./src/tui.tsx"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "example-cli.json"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-tui",
+    "tui",
+    "selection",
+    "context-menu",
+    "quote",
+    "btw"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fede-ciliberti/opencode-selection-actions.git"
+  },
+  "homepage": "https://github.com/fede-ciliberti/opencode-selection-actions#readme",
+  "bugs": {
+    "url": "https://github.com/fede-ciliberti/opencode-selection-actions/issues"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "prepack": "npm run typecheck"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.4.2"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0"
+  },
+  "devDependencies": {
+    "@opentui/core": "0.9.9",
+    "@opentui/solid": "0.9.9",
+    "@types/node": "^22.10.0",
+    "solid-js": "1.9.15",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
